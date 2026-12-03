@@ -1,0 +1,7 @@
+{
+  "event_id": "EV003",
+  "transaction_id": "TX003",
+  "status": "pending",
+  "amount_minor": 13750,
+  "currency": "INR"
+}

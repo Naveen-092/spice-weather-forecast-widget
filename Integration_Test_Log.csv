@@ -1,0 +1,19 @@
+﻿Case_ID,Scenario,UTC_timestamp,HTTP_status,Observed_result,Receipt_or_evidence,Pass_fail
+T01,Valid successful transaction delivered structured notification,2026-12-02T06:01:17Z,200,"{""outcome"": ""sent"", ""city"": ""Kakinada"", ""forecast_city"": ""Kakinada""}",notification_delivery_evidence.json,PASS
+T02,Valid successful transaction delivered structured notification,2026-12-02T06:01:17Z,200,"{""outcome"": ""sent"", ""city"": ""Vijayawada"", ""forecast_city"": ""Vijayawada""}",notification_delivery_evidence.json,PASS
+T03,Non-success transaction ignored without notification,2026-12-02T06:01:17Z,200,{'outcome': 'ignored'},notification_delivery_evidence.json,PASS
+T04,Non-success transaction ignored without notification,2026-12-02T06:01:17Z,200,{'outcome': 'ignored'},notification_delivery_evidence.json,PASS
+T05,Missing or invalid inbound event credential rejected,2026-12-02T06:01:17Z,401,{'error': 'unauthorized'},notification_delivery_evidence.json,PASS
+T06,Missing or invalid inbound event credential rejected,2026-12-02T06:01:17Z,401,{'error': 'unauthorized'},notification_delivery_evidence.json,PASS
+T07,Malformed JSON rejected,2026-12-02T06:01:17Z,400,{'error': 'invalid JSON'},notification_delivery_evidence.json,PASS
+T08,Missing currency rejected,2026-12-02T06:01:17Z,400,{'error': 'invalid event'},notification_delivery_evidence.json,PASS
+T09,Boolean amount rejected as invalid event,2026-12-02T06:01:17Z,400,{'error': 'invalid event'},notification_delivery_evidence.json,PASS
+T10,Unknown transaction rejected,2026-12-02T06:01:17Z,404,{'error': 'unknown transaction'},notification_delivery_evidence.json,PASS
+T11,Transaction amount mismatch rejected,2026-12-02T06:01:17Z,409,{'error': 'transaction does not match reference record'},notification_delivery_evidence.json,PASS
+T12,Matching replay deduplicated; conflicting event ID rejected,2026-12-02T06:01:17Z,200 / 409,{'outcome': 'duplicate'} / {'error': 'event_id already used with different transaction data'},notification_delivery_evidence.json,PASS
+T13,Persistent duplicate survives middleware restart,2026-12-02T06:01:22Z,200,{'outcome': 'duplicate'},notification_delivery_evidence.json,PASS
+T14,Weather unavailable then retry after restore,2026-12-02T06:01:22Z,503 / 200,{'error': 'weather service unavailable'} / {'outcome': 'sent'},notification_delivery_evidence.json,PASS
+T15,Notification receiver unavailable then same event retried,2026-12-02T06:01:22Z,503 / 200,{'error': 'notification service unavailable'} / {'outcome': 'sent'},notification_delivery_evidence.json,PASS
+T16,Receiver one-time failure retried; concurrent replay did not duplicate,2026-12-02T06:01:23Z,200 / 200 / 200,{'outcome': 'sent'} / {'outcome': 'duplicate'} / {'outcome': 'duplicate'},notification_delivery_evidence.json,PASS
+T17,Wrong upstream key rejected; correct key restored and same event delivered,2026-12-02T06:01:33Z,502 / 401 / 200,{'error': 'weather service authorization failed'} / {'error': 'unauthorized'} / {'outcome': 'sent'},notification_delivery_evidence.json,PASS
+SMOKE-05-08,Additional supplied event fixtures EV005 through EV008,2026-12-02T06:01:33Z,200 / 200 / 200 / 200,"statuses=200,200,200,200",notification_delivery_evidence.json,PASS

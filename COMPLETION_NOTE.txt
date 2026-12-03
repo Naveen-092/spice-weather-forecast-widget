@@ -1,0 +1,13 @@
+SPICE SOFTWARE STUDIO INDIA - COMPLETION NOTE
+
+Project: Transaction-to-weather notification middleware
+Job ID: z2m7mWKJHB6qC8S8O7bE
+GitHub repository: https://github.com/Naveen-092/spice-weather-forecast-widget
+
+Acceptance results: 17/17 named scenarios passed against the supplied local reference services; four additional fixtures EV005-EV008 also passed. See Integration_Test_Log.csv and notification_delivery_evidence.json for observed results.
+
+The repository contains the middleware, local SQLite/weather/event fixtures, Postman collection, PDF summary, test log, and sanitized delivery receipts. No live credentials or production records are included. WEATHER_API_KEY, WEATHER_API_URL, NOTIFICATION_URL and EVENT_KEY are read from environment variables.
+
+Postman note: assertions are included in the collection; the acceptance suite was run using an HTTP client harness rather than the Postman desktop application.
+
+Google Drive sharing remains pending because the Drive connector is disabled in the current environment. Upload this package to one Drive folder and set General access to Anyone with the link - Viewer, as directed by the brief.

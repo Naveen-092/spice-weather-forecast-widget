@@ -1,0 +1,7 @@
+{
+  "event_id": "EV006",
+  "transaction_id": "TX006",
+  "status": "success",
+  "amount_minor": 17500,
+  "currency": "INR"
+}

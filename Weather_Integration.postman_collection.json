@@ -1,0 +1,1253 @@
+{
+  "info": {
+    "name": "Weather Transaction Integration - Acceptance Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Local-only integration acceptance collection. Set event_key and weather_key in a local Postman environment. Control/restart cases require the manual order in ACCEPTANCE_SCENARIOS.md. No secrets are embedded."
+  },
+  "variable": [
+    {
+      "key": "api_base",
+      "value": "http://127.0.0.1:8765"
+    },
+    {
+      "key": "integration_base",
+      "value": "http://127.0.0.1:8766"
+    },
+    {
+      "key": "event_key",
+      "value": ""
+    },
+    {
+      "key": "weather_key",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Service health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{api_base}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transaction lookup",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{api_base}}/transactions/TX001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weather lookup",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{weather_key}}"
+          }
+        ],
+        "url": "{{api_base}}/weather/Kakinada"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset receiver",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/reset",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Integration health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{integration_base}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event fixture 01",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV001\", \"transaction_id\": \"TX001\", \"status\": \"success\", \"amount_minor\": 11250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is sent', function () { pm.expect(pm.response.json().outcome).to.eql('sent'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event fixture 02",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV002\", \"transaction_id\": \"TX002\", \"status\": \"success\", \"amount_minor\": 12500, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is sent', function () { pm.expect(pm.response.json().outcome).to.eql('sent'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event fixture 03",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV003\", \"transaction_id\": \"TX003\", \"status\": \"pending\", \"amount_minor\": 13750, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is ignored', function () { pm.expect(pm.response.json().outcome).to.eql('ignored'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event fixture 04",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV004\", \"transaction_id\": \"TX004\", \"status\": \"failed\", \"amount_minor\": 15000, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is ignored', function () { pm.expect(pm.response.json().outcome).to.eql('ignored'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event fixture 05",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV005\", \"transaction_id\": \"TX005\", \"status\": \"success\", \"amount_minor\": 16250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is sent', function () { pm.expect(pm.response.json().outcome).to.eql('sent'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event fixture 06",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV006\", \"transaction_id\": \"TX006\", \"status\": \"success\", \"amount_minor\": 17500, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is sent', function () { pm.expect(pm.response.json().outcome).to.eql('sent'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event fixture 07",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV007\", \"transaction_id\": \"TX007\", \"status\": \"success\", \"amount_minor\": 18750, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is sent', function () { pm.expect(pm.response.json().outcome).to.eql('sent'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event fixture 08",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV008\", \"transaction_id\": \"TX008\", \"status\": \"success\", \"amount_minor\": 20000, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is sent', function () { pm.expect(pm.response.json().outcome).to.eql('sent'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inspect notifications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{api_base}}/notifications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing authentication",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV001\", \"transaction_id\": \"TX001\", \"status\": \"success\", \"amount_minor\": 11250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Malformed JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing field",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV001\", \"transaction_id\": \"TX001\", \"status\": \"success\", \"amount_minor\": 11250}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV900\", \"transaction_id\": \"TX999\", \"status\": \"success\", \"amount_minor\": 11250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Amount mismatch",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV901\", \"transaction_id\": \"TX001\", \"status\": \"success\", \"amount_minor\": 1, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate / restart replay",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV001\", \"transaction_id\": \"TX001\", \"status\": \"success\", \"amount_minor\": 11250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is duplicate', function () { pm.expect(pm.response.json().outcome).to.eql('duplicate'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weather unavailable",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/control",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"weather\": \"unavailable\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weather slow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/control",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"weather\": \"slow\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Receiver unavailable",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/control",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"receiver\": \"unavailable\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Receiver fails once",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/control",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"receiver\": \"once\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restore services",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{api_base}}/control",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"weather\": \"ok\", \"receiver\": \"ok\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fresh successful transaction for fault tests",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV009\", \"transaction_id\": \"TX009\", \"status\": \"success\", \"amount_minor\": 21250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is sent', function () { pm.expect(pm.response.json().outcome).to.eql('sent'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weather wrong API key",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "incorrect-test-key"
+          }
+        ],
+        "url": "{{api_base}}/weather/Kakinada"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('expected HTTP response', function () { pm.expect(pm.response.code).to.be.within(200, 299); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T06 Wrong event key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "incorrect-test-key"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV001\", \"transaction_id\": \"TX001\", \"status\": \"success\", \"amount_minor\": 11250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T09 Boolean amount",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV001\", \"transaction_id\": \"TX001\", \"status\": \"success\", \"amount_minor\": true, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T12 Conflicting replay",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EV001\", \"transaction_id\": \"TX002\", \"status\": \"success\", \"amount_minor\": 12500, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T14 Fresh event (reuse for retry)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EVT14\", \"transaction_id\": \"TX009\", \"status\": \"success\", \"amount_minor\": 21250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('fault case returns temporary failure or sent after restore', function () { pm.expect([200, 502, 503]).to.include(pm.response.code); });",
+              "pm.test('delivery outcome matches response', function () { if (pm.response.code === 200) pm.expect(pm.response.json().outcome).to.eql('sent'); else pm.expect(['weather service unavailable','notification service unavailable','weather service authorization failed']).to.include(pm.response.json().error); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T15 Fresh event (reuse for retry)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EVT15\", \"transaction_id\": \"TX009\", \"status\": \"success\", \"amount_minor\": 21250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('fault case returns temporary failure or sent after restore', function () { pm.expect([200, 502, 503]).to.include(pm.response.code); });",
+              "pm.test('delivery outcome matches response', function () { if (pm.response.code === 200) pm.expect(pm.response.json().outcome).to.eql('sent'); else pm.expect(['weather service unavailable','notification service unavailable','weather service authorization failed']).to.include(pm.response.json().error); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T16 Fresh event (reuse for retry)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EVT16\", \"transaction_id\": \"TX009\", \"status\": \"success\", \"amount_minor\": 21250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('outcome is sent', function () { pm.expect(pm.response.json().outcome).to.eql('sent'); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T17 Fresh event (reuse for retry)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Event-Key",
+            "value": "{{event_key}}"
+          }
+        ],
+        "url": "{{integration_base}}/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"event_id\": \"EVT17\", \"transaction_id\": \"TX009\", \"status\": \"success\", \"amount_minor\": 21250, \"currency\": \"INR\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { if (!err) pm.variables.set('alerts_before', res.json().length); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('fault case returns temporary failure or sent after restore', function () { pm.expect([200, 502, 503]).to.include(pm.response.code); });",
+              "pm.test('delivery outcome matches response', function () { if (pm.response.code === 200) pm.expect(pm.response.json().outcome).to.eql('sent'); else pm.expect(['weather service unavailable','notification service unavailable','weather service authorization failed']).to.include(pm.response.json().error); });",
+              "pm.test('notification count changes only for a sent event', function (done) { var before = Number(pm.variables.get('alerts_before') || 0); pm.sendRequest(pm.environment.get('api_base') + '/notifications', function (err, res) { pm.expect(err).to.eql(null); var after = res.json().length; var body = {}; try { body = pm.response.json(); } catch (e) {} var delta = body.outcome === 'sent' ? 1 : 0; pm.expect(after - before).to.eql(delta); done(); }); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

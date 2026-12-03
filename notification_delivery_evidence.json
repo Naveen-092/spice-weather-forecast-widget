@@ -1,0 +1,518 @@
+{
+  "cases": [
+    {
+      "Case_ID": "T01",
+      "Scenario": "Valid successful transaction delivered structured notification",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "200",
+      "Observed_result": "{\"outcome\": \"sent\", \"city\": \"Kakinada\", \"forecast_city\": \"Kakinada\"}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        73.3
+      ],
+      "notification_count_before": 0,
+      "notification_count_after": 1,
+      "responses": [
+        {
+          "outcome": "sent"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T02",
+      "Scenario": "Valid successful transaction delivered structured notification",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "200",
+      "Observed_result": "{\"outcome\": \"sent\", \"city\": \"Vijayawada\", \"forecast_city\": \"Vijayawada\"}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        41.5
+      ],
+      "notification_count_before": 1,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "outcome": "sent"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T03",
+      "Scenario": "Non-success transaction ignored without notification",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "200",
+      "Observed_result": "{'outcome': 'ignored'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        29.7
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "outcome": "ignored"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T04",
+      "Scenario": "Non-success transaction ignored without notification",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "200",
+      "Observed_result": "{'outcome': 'ignored'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        19.8
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "outcome": "ignored"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T05",
+      "Scenario": "Missing or invalid inbound event credential rejected",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "401",
+      "Observed_result": "{'error': 'unauthorized'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        21.9
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "error": "unauthorized"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T06",
+      "Scenario": "Missing or invalid inbound event credential rejected",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "401",
+      "Observed_result": "{'error': 'unauthorized'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        15.6
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "error": "unauthorized"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T07",
+      "Scenario": "Malformed JSON rejected",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "400",
+      "Observed_result": "{'error': 'invalid JSON'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        3.6
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "error": "invalid JSON"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T08",
+      "Scenario": "Missing currency rejected",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "400",
+      "Observed_result": "{'error': 'invalid event'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        22.0
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "error": "invalid event"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T09",
+      "Scenario": "Boolean amount rejected as invalid event",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "400",
+      "Observed_result": "{'error': 'invalid event'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        3.6
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "error": "invalid event"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T10",
+      "Scenario": "Unknown transaction rejected",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "404",
+      "Observed_result": "{'error': 'unknown transaction'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        6.7
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "error": "unknown transaction"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T11",
+      "Scenario": "Transaction amount mismatch rejected",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "409",
+      "Observed_result": "{'error': 'transaction does not match reference record'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        8.0
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "error": "transaction does not match reference record"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T12",
+      "Scenario": "Matching replay deduplicated; conflicting event ID rejected",
+      "UTC_timestamp": "2026-12-02T06:01:17Z",
+      "HTTP_status": "200 / 409",
+      "Observed_result": "{'outcome': 'duplicate'} / {'error': 'event_id already used with different transaction data'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        4.8,
+        30.2
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "outcome": "duplicate"
+        },
+        {
+          "error": "event_id already used with different transaction data"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T13",
+      "Scenario": "Persistent duplicate survives middleware restart",
+      "UTC_timestamp": "2026-12-02T06:01:22Z",
+      "HTTP_status": "200",
+      "Observed_result": "{'outcome': 'duplicate'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        5.5
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 2,
+      "responses": [
+        {
+          "outcome": "duplicate"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T14",
+      "Scenario": "Weather unavailable then retry after restore",
+      "UTC_timestamp": "2026-12-02T06:01:22Z",
+      "HTTP_status": "503 / 200",
+      "Observed_result": "{'error': 'weather service unavailable'} / {'outcome': 'sent'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        45.5,
+        98.7
+      ],
+      "notification_count_before": 2,
+      "notification_count_after": 3,
+      "responses": [
+        {
+          "error": "weather service unavailable"
+        },
+        {
+          "outcome": "sent"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T15",
+      "Scenario": "Notification receiver unavailable then same event retried",
+      "UTC_timestamp": "2026-12-02T06:01:22Z",
+      "HTTP_status": "503 / 200",
+      "Observed_result": "{'error': 'notification service unavailable'} / {'outcome': 'sent'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        63.7,
+        75.3
+      ],
+      "notification_count_before": 3,
+      "notification_count_after": 4,
+      "responses": [
+        {
+          "error": "notification service unavailable"
+        },
+        {
+          "outcome": "sent"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T16",
+      "Scenario": "Receiver one-time failure retried; concurrent replay did not duplicate",
+      "UTC_timestamp": "2026-12-02T06:01:23Z",
+      "HTTP_status": "200 / 200 / 200",
+      "Observed_result": "{'outcome': 'sent'} / {'outcome': 'duplicate'} / {'outcome': 'duplicate'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        106.6,
+        8.3,
+        9.8
+      ],
+      "notification_count_before": 4,
+      "notification_count_after": 5,
+      "responses": [
+        {
+          "outcome": "sent"
+        },
+        {
+          "outcome": "duplicate"
+        },
+        {
+          "outcome": "duplicate"
+        }
+      ]
+    },
+    {
+      "Case_ID": "T17",
+      "Scenario": "Wrong upstream key rejected; correct key restored and same event delivered",
+      "UTC_timestamp": "2026-12-02T06:01:33Z",
+      "HTTP_status": "502 / 401 / 200",
+      "Observed_result": "{'error': 'weather service authorization failed'} / {'error': 'unauthorized'} / {'outcome': 'sent'}",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        12.0,
+        3.0,
+        62.0
+      ],
+      "notification_count_before": 5,
+      "notification_count_after": 6,
+      "responses": [
+        {
+          "error": "weather service authorization failed"
+        },
+        {
+          "error": "unauthorized"
+        },
+        {
+          "outcome": "sent"
+        }
+      ]
+    },
+    {
+      "Case_ID": "SMOKE-05-08",
+      "Scenario": "Additional supplied event fixtures EV005 through EV008",
+      "UTC_timestamp": "2026-12-02T06:01:33Z",
+      "HTTP_status": "200 / 200 / 200 / 200",
+      "Observed_result": "statuses=200,200,200,200",
+      "Receipt_or_evidence": "work/acceptance_evidence.json",
+      "Pass_fail": "PASS",
+      "elapsed_ms": [
+        40.2,
+        57.0,
+        62.5,
+        47.0
+      ],
+      "notification_count_before": 0,
+      "notification_count_after": 10,
+      "responses": [
+        {
+          "outcome": "sent"
+        },
+        {
+          "outcome": "sent"
+        },
+        {
+          "outcome": "sent"
+        },
+        {
+          "outcome": "sent"
+        }
+      ]
+    }
+  ],
+  "notification_receipts": [
+    {
+      "event_id": "EV001",
+      "transaction_id": "TX001",
+      "amount_minor": 11250,
+      "currency": "INR",
+      "city": "Kakinada",
+      "forecast": {
+        "city": "Kakinada",
+        "date": "2026-11-30",
+        "temperature_c": 29,
+        "condition": "Cloudy"
+      }
+    },
+    {
+      "event_id": "EV002",
+      "transaction_id": "TX002",
+      "amount_minor": 12500,
+      "currency": "INR",
+      "city": "Vijayawada",
+      "forecast": {
+        "city": "Vijayawada",
+        "date": "2026-11-30",
+        "temperature_c": 30,
+        "condition": "Sunny"
+      }
+    },
+    {
+      "event_id": "EVT14",
+      "transaction_id": "TX009",
+      "amount_minor": 21250,
+      "currency": "INR",
+      "city": "Hyderabad",
+      "forecast": {
+        "city": "Hyderabad",
+        "date": "2026-11-30",
+        "temperature_c": 26,
+        "condition": "Clear"
+      }
+    },
+    {
+      "event_id": "EVT15",
+      "transaction_id": "TX009",
+      "amount_minor": 21250,
+      "currency": "INR",
+      "city": "Hyderabad",
+      "forecast": {
+        "city": "Hyderabad",
+        "date": "2026-11-30",
+        "temperature_c": 26,
+        "condition": "Clear"
+      }
+    },
+    {
+      "event_id": "EVT16",
+      "transaction_id": "TX009",
+      "amount_minor": 21250,
+      "currency": "INR",
+      "city": "Hyderabad",
+      "forecast": {
+        "city": "Hyderabad",
+        "date": "2026-11-30",
+        "temperature_c": 26,
+        "condition": "Clear"
+      }
+    },
+    {
+      "event_id": "EVT17",
+      "transaction_id": "TX009",
+      "amount_minor": 21250,
+      "currency": "INR",
+      "city": "Hyderabad",
+      "forecast": {
+        "city": "Hyderabad",
+        "date": "2026-11-30",
+        "temperature_c": 26,
+        "condition": "Clear"
+      }
+    },
+    {
+      "event_id": "EV005",
+      "transaction_id": "TX005",
+      "amount_minor": 16250,
+      "currency": "INR",
+      "city": "Bengaluru",
+      "forecast": {
+        "city": "Bengaluru",
+        "date": "2026-11-30",
+        "temperature_c": 24,
+        "condition": "Cloudy"
+      }
+    },
+    {
+      "event_id": "EV006",
+      "transaction_id": "TX006",
+      "amount_minor": 17500,
+      "currency": "INR",
+      "city": "Pune",
+      "forecast": {
+        "city": "Pune",
+        "date": "2026-11-30",
+        "temperature_c": 25,
+        "condition": "Clear"
+      }
+    },
+    {
+      "event_id": "EV007",
+      "transaction_id": "TX007",
+      "amount_minor": 18750,
+      "currency": "INR",
+      "city": "Kakinada",
+      "forecast": {
+        "city": "Kakinada",
+        "date": "2026-11-30",
+        "temperature_c": 29,
+        "condition": "Cloudy"
+      }
+    },
+    {
+      "event_id": "EV008",
+      "transaction_id": "TX008",
+      "amount_minor": 20000,
+      "currency": "INR",
+      "city": "Vijayawada",
+      "forecast": {
+        "city": "Vijayawada",
+        "date": "2026-11-30",
+        "temperature_c": 30,
+        "condition": "Sunny"
+      }
+    }
+  ]
+}

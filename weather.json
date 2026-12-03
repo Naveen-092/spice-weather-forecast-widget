@@ -1,0 +1,38 @@
+{
+  "Kakinada": {
+    "city": "Kakinada",
+    "date": "2026-11-30",
+    "temperature_c": 29,
+    "condition": "Cloudy"
+  },
+  "Vijayawada": {
+    "city": "Vijayawada",
+    "date": "2026-11-30",
+    "temperature_c": 30,
+    "condition": "Sunny"
+  },
+  "Hyderabad": {
+    "city": "Hyderabad",
+    "date": "2026-11-30",
+    "temperature_c": 26,
+    "condition": "Clear"
+  },
+  "Chennai": {
+    "city": "Chennai",
+    "date": "2026-11-30",
+    "temperature_c": 28,
+    "condition": "Rain"
+  },
+  "Bengaluru": {
+    "city": "Bengaluru",
+    "date": "2026-11-30",
+    "temperature_c": 24,
+    "condition": "Cloudy"
+  },
+  "Pune": {
+    "city": "Pune",
+    "date": "2026-11-30",
+    "temperature_c": 25,
+    "condition": "Clear"
+  }
+}
